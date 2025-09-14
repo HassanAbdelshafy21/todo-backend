@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo List</title>
+</head>
+<body>
+    <h1>Todo List</h1>
+
+    <form id="todoForm">
+        <input type="text" id="title" placeholder="Todo title" required>
+        <input type="text" id="description" placeholder="Description">
+        <button type="submit">Add Todo</button>
+    </form>
+
+    <div id="todos"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+
+        document.getElementById('todoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+
+            await fetch(`${API_BASE}/todos`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description })
+            });
+
+            loadTodos();
+            document.getElementById('todoForm').reset();
+        });
+
+        async function loadTodos() {
+            const response = await fetch(`${API_BASE}/todos`);
+            const todos = await response.json();
+            document.getElementById('todos').innerHTML = todos.map(todo =>
+                `<div>${todo.title} - ${todo.description}</div>`
+            ).join('');
+        }
+
+        loadTodos();
+    </script>
+</body>
+</html>
